@@ -11,7 +11,6 @@ object EventManager {
     var newEvent = false
     var newEventStarter = ""
     var newEventType: Event? = null
-
     val newEventRegex = Regex("""⏵ New Event Started! \(by (.+)\)""")
     val newEventTypeRegex = Regex("""⏵ Type: (.+)""")
     val newEventDurationRegex = Regex("""⏵ Length: (\d+)h""")
@@ -25,7 +24,7 @@ object EventManager {
 
     fun registerEventListeners() {
         ClientReceiveMessageEvents.GAME.register { message, overlay ->
-            val text = message.string.trim()
+            val text = message.string.trim().replace("\u200C", "")
 
             if (overlay) return@register
             if (!text.contains("⏵ ")) return@register

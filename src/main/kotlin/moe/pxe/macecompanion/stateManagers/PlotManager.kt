@@ -18,7 +18,7 @@ object PlotManager {
 
     val patchPlotRegex = Regex("""⏵ Current Patch""")
     val plotRegex = Regex("""You are currently playing on:\n\n→ .+ \[(\d+)] \[(.+)]""")
-    val findPlayerCommandRegex = Regex("""→ In Lobby - .+/(\d+) Remain""")
+    val findPlayerCommandRegex = Regex("""→ .+ In Lobby - .+/(\d+) Remain""")
 
     var hidePlotRegex = false
 

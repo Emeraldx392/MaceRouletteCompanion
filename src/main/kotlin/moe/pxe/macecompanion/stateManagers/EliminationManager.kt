@@ -10,7 +10,6 @@ import moe.pxe.macecompanion.util.PlayerProfile.getOnlinePlayerProfile
 import net.fabricmc.fabric.api.client.message.v1.ClientReceiveMessageEvents
 import net.minecraft.client.Minecraft
 import net.minecraft.world.item.Items
-import java.util.concurrent.CompletableFuture
 import kotlin.collections.set
 import kotlin.text.Regex
 
@@ -30,6 +29,8 @@ object EliminationManager {
     val chatLightningDeathRegex = Regex("""⏵ (.+) was caught in the lightning! \((\d+) remain\)""")
     val chatCoreDeathRegex = Regex("""⏵ (.+) was crushed by a falling core! \((\d+) remain\)""")
     val chatElimCounterRegex = Regex("""\s+◇ \+\d+🪓, total (\d+)🪓""")
+
+    val secondChanceRegex = Regex("""⏵ (.+) was given a second chance!""")
 
     val titlePlayersAliveRegex = Regex("""(\d+) ᴀʟɪᴠᴇ""")
     val titleEliminatedRegex = Regex("""☠☠☠""")
@@ -54,14 +55,12 @@ object EliminationManager {
 
     fun registerEliminationListeners() {
         ClientReceiveMessageEvents.GAME.register { message, overlay ->
-            val text = message.string
+            val text = message.string.trim()
 
             if (overlay) return@register
             val hasAxe = text.contains("🪓")
             val hasArrow = text.contains("→")
             if (!text.startsWith("⏵ ") && !hasAxe && !hasArrow) return@register
-
-            CompletableFuture.runAsync {
                 val eliminationMatch =
                     if (text.contains("eliminated")) chatEliminationRegex.matchEntire(text)
                     else if (text.contains("left")) chatEarlyLeaveRegex.matchEntire(text)
@@ -76,6 +75,10 @@ object EliminationManager {
                     playersAlive = it[2]?.value?.toIntOrNull() ?: -1
                     if (!eliminated) calculateStarFragments()
                 }
+                secondChanceRegex.matchEntire(text)?.groups[1]?.let {
+                    if(it.value == client.user.name) eliminated = false
+                    playersAlive++
+                }
                 if (hasAxe && !eliminated) chatElimCounterRegex.matchEntire(text)?.groups[1]?.let {
                     if (lastRoundWithMace == round) maceAttempts[round] = true
                     eliminations = it.value.toIntOrNull() ?: 0
@@ -85,7 +88,6 @@ object EliminationManager {
                     val playerThatLeft = getOnlinePlayerProfile(it.value)
                     if (bounties.contains(playerThatLeft)) bounties.remove(playerThatLeft)
                 }
-            }
             return@register
         }
         ClientReceiveMessageEvents.TITLE.register { message ->
