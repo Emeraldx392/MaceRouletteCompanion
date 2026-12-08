@@ -1,17 +1,18 @@
 package moe.pxe.macecompanion
 
+import com.mojang.blaze3d.platform.InputConstants
 import dev.isxander.yacl3.config.v3.value
 import moe.pxe.macecompanion.config.Config
 import moe.pxe.macecompanion.config.ConfigMenu
+import moe.pxe.macecompanion.stateManagers.PlotManager
 import moe.pxe.macecompanion.util.SendMessage
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents
+import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingContext
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper
 import net.minecraft.client.KeyMapping
-import com.mojang.blaze3d.platform.InputConstants
-import moe.pxe.macecompanion.stateManagers.PlotManager
 import net.minecraft.network.chat.Component
-import net.minecraft.util.CommonColors
 import net.minecraft.resources.Identifier
+import net.minecraft.util.CommonColors
 
 object CustomKeybinds {
     lateinit var openProfileKeyBinding: KeyMapping
@@ -46,7 +47,8 @@ object CustomKeybinds {
                 InputConstants.Type.KEYBOARD,
                 InputConstants.UNKNOWN.value,
                 maceRouletteCategory
-            )
+            ),
+            KeyMappingContext.IN_GAME
         )
         openCosmeticsKeyBinding = KeyMappingHelper.registerKeyMapping(
             KeyMapping(
@@ -54,7 +56,8 @@ object CustomKeybinds {
                 InputConstants.Type.KEYBOARD,
                 InputConstants.UNKNOWN.value,
                 maceRouletteCategory
-            )
+            ),
+            KeyMappingContext.IN_GAME
         )
         openEventsKeyBinding = KeyMappingHelper.registerKeyMapping(
             KeyMapping(
@@ -62,7 +65,8 @@ object CustomKeybinds {
                 InputConstants.Type.KEYBOARD,
                 InputConstants.UNKNOWN.value,
                 maceRouletteCategory
-            )
+            ),
+            KeyMappingContext.IN_GAME
         )
         openStarRoadKeyBinding = KeyMappingHelper.registerKeyMapping(
             KeyMapping(
@@ -70,7 +74,8 @@ object CustomKeybinds {
                 InputConstants.Type.KEYBOARD,
                 InputConstants.UNKNOWN.value,
                 maceRouletteCategory
-            )
+            ),
+            KeyMappingContext.IN_GAME
         )
         openMidasMondayKeyBinding = KeyMappingHelper.registerKeyMapping(
             KeyMapping(
@@ -78,7 +83,8 @@ object CustomKeybinds {
                 InputConstants.Type.KEYBOARD,
                 InputConstants.UNKNOWN.value,
                 maceRouletteCategory
-            )
+            ),
+            KeyMappingContext.IN_GAME
         )
         openLeaderboardKeyBinding = KeyMappingHelper.registerKeyMapping(
             KeyMapping(
@@ -86,7 +92,8 @@ object CustomKeybinds {
                 InputConstants.Type.KEYBOARD,
                 InputConstants.UNKNOWN.value,
                 maceRouletteCategory
-            )
+            ),
+            KeyMappingContext.IN_GAME
         )
         openModOptionsKeyBinding = KeyMappingHelper.registerKeyMapping(
             KeyMapping(
@@ -94,7 +101,8 @@ object CustomKeybinds {
                 InputConstants.Type.KEYBOARD,
                 InputConstants.UNKNOWN.value,
                 maceRouletteCategory
-            )
+            ),
+            KeyMappingContext.IN_GAME
         )
         toggleHudKeyBinding = KeyMappingHelper.registerKeyMapping(
             KeyMapping(
@@ -102,7 +110,8 @@ object CustomKeybinds {
                 InputConstants.Type.KEYBOARD,
                 InputConstants.UNKNOWN.value,
                 maceRouletteCategory
-            )
+            ),
+            KeyMappingContext.ALL
         )
         toggleAutoGLKeyBinding = KeyMappingHelper.registerKeyMapping(
             KeyMapping(
@@ -110,7 +119,8 @@ object CustomKeybinds {
                 InputConstants.Type.KEYBOARD,
                 InputConstants.UNKNOWN.value,
                 maceRouletteCategory
-            )
+            ),
+            KeyMappingContext.ALL
         )
         toggleAutoGGKeyBinding = KeyMappingHelper.registerKeyMapping(
             KeyMapping(
@@ -118,7 +128,8 @@ object CustomKeybinds {
                 InputConstants.Type.KEYBOARD,
                 InputConstants.UNKNOWN.value,
                 maceRouletteCategory
-            )
+            ),
+            KeyMappingContext.ALL
         )
 
         ClientTickEvents.END_CLIENT_TICK.register { client ->

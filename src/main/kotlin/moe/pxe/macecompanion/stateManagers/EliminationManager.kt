@@ -28,7 +28,7 @@ object EliminationManager {
     val chatSpikeDeathRegex = Regex("""⏵ (.+) fell on a spike! \((\d+) remain\)""")
     val chatLightningDeathRegex = Regex("""⏵ (.+) was caught in the lightning! \((\d+) remain\)""")
     val chatCoreDeathRegex = Regex("""⏵ (.+) was crushed by a falling core! \((\d+) remain\)""")
-    val chatElimCounterRegex = Regex("""\s+◇ \+\d+🪓, total (\d+)🪓""")
+    val chatElimCounterRegex = Regex("""◇ \+.+🪓, total (\d+)🪓""")
 
     val secondChanceRegex = Regex("""⏵ (.+) was given a second chance!""")
 
@@ -58,9 +58,8 @@ object EliminationManager {
             val text = message.string.trim()
 
             if (overlay) return@register
-            val hasAxe = text.contains("🪓")
             val hasArrow = text.contains("→")
-            if (!text.startsWith("⏵ ") && !hasAxe && !hasArrow) return@register
+            if (!text.startsWith("⏵ ") && !text.startsWith("◇ ") && !hasArrow) return@register
                 val eliminationMatch =
                     if (text.contains("eliminated")) chatEliminationRegex.matchEntire(text)
                     else if (text.contains("left")) chatEarlyLeaveRegex.matchEntire(text)
@@ -72,6 +71,7 @@ object EliminationManager {
                     else if (text.contains("thrown")) chatVoidEliminationRegex.matchEntire(text)
                     else chatVoidDeathRegex.matchEntire(text)
                 eliminationMatch?.groups?.let {
+                    if(it[1]?.value == client.user.name) eliminated = true
                     playersAlive = it[2]?.value?.toIntOrNull() ?: -1
                     if (!eliminated) calculateStarFragments()
                 }
@@ -79,14 +79,16 @@ object EliminationManager {
                     if(it.value == client.user.name) eliminated = false
                     playersAlive++
                 }
-                if (hasAxe && !eliminated) chatElimCounterRegex.matchEntire(text)?.groups[1]?.let {
-                    if (lastRoundWithMace == round) maceAttempts[round] = true
-                    eliminations = it.value.toIntOrNull() ?: 0
-                    calculateStarFragments()
-                }
-                if (!eliminated) chatEarlyLeaveRegex.matchEntire(text)?.groups[1]?.let {
-                    val playerThatLeft = getOnlinePlayerProfile(it.value)
-                    if (bounties.contains(playerThatLeft)) bounties.remove(playerThatLeft)
+                if (!eliminated) {
+                    chatElimCounterRegex.matchEntire(text)?.groups[1]?.let {
+                        if (lastRoundWithMace == round) maceAttempts[round] = true
+                        eliminations = it.value.toIntOrNull() ?: 0
+                        calculateStarFragments()
+                    }
+                    chatEarlyLeaveRegex.matchEntire(text)?.groups[1]?.let {
+                        val playerThatLeft = getOnlinePlayerProfile(it.value)
+                        if (bounties.contains(playerThatLeft)) bounties.remove(playerThatLeft)
+                    }
                 }
             return@register
         }
