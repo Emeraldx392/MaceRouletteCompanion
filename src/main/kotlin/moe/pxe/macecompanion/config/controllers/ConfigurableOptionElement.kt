@@ -5,13 +5,13 @@ import dev.isxander.yacl3.gui.AbstractWidget
 import dev.isxander.yacl3.gui.TooltipButtonWidget
 import dev.isxander.yacl3.gui.YACLScreen
 import net.minecraft.client.Minecraft
-import net.minecraft.client.input.MouseButtonEvent
 import net.minecraft.client.gui.GuiGraphicsExtractor
-import net.minecraft.client.gui.components.events.GuiEventListener
 import net.minecraft.client.gui.components.events.ContainerEventHandler
+import net.minecraft.client.gui.components.events.GuiEventListener
 import net.minecraft.client.gui.screens.Screen
 import net.minecraft.client.input.CharacterEvent
 import net.minecraft.client.input.KeyEvent
+import net.minecraft.client.input.MouseButtonEvent
 import net.minecraft.network.chat.Component
 import kotlin.math.min
 
@@ -49,7 +49,7 @@ class ConfigurableOptionElement : AbstractWidget, ContainerEventHandler {
             20,
             Component.literal("\u2630"),
             Component.translatable("yacl.configurable.configure")
-        ) { button ->
+        ) { _ ->
             configureScreen()?.let { Minecraft.getInstance().setScreenAndShow(it) }
             updateButtonStates()
         }
@@ -112,19 +112,12 @@ class ConfigurableOptionElement : AbstractWidget, ContainerEventHandler {
         this.focused = focused
     }
 
-    override fun extractRenderState(
-        context: GuiGraphicsExtractor,
-        mouseX: Int,
-        mouseY: Int,
-        deltaTicks: Float
-    ) {
+    override fun extractRenderState(graphics: GuiGraphicsExtractor) {
         configureButton.x = dimension.xLimit() - 20
         configureButton.y = dimension.y()
-//        entryWidget.dimension = entryWidget.dimension.withY(dimension.y())
         entryWidget.dimension = dimension.expanded(-20, 0)
-
-        configureButton.extractRenderState(context, mouseX, mouseY, deltaTicks)
-        entryWidget.extractRenderState(context, mouseX, mouseY, deltaTicks)
+        configureButton.extractRenderState(graphics)
+        entryWidget.extractRenderState(graphics)
     }
 
     private fun updateButtonStates() {

@@ -84,7 +84,7 @@ object TextUtils {
         }
 
         var totalLength = 0
-        text.visit({ _, part ->
+        text.visitUnbounded({ _, part ->
             totalLength += part.length
             Optional.empty<Any>()
         }, Style.EMPTY)
@@ -92,7 +92,7 @@ object TextUtils {
         if (totalLength == 0) return result
 
         var globalIndex = 0
-        text.visit({ currentStyle, part ->
+        text.visitUnbounded({ currentStyle, part ->
             for (i in part.indices) {
                 val globalRatio = if (totalLength > 1) globalIndex.toFloat() / (totalLength - 1) else 0.0f
 

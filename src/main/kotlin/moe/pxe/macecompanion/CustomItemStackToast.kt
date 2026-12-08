@@ -3,9 +3,9 @@ package moe.pxe.macecompanion
 import net.minecraft.client.Minecraft
 import net.minecraft.client.gui.Font
 import net.minecraft.client.gui.GuiGraphicsExtractor
+import net.minecraft.client.gui.GuiPipeline
 import net.minecraft.client.gui.components.toasts.Toast
 import net.minecraft.client.gui.components.toasts.ToastManager
-import net.minecraft.client.renderer.RenderPipelines
 import net.minecraft.network.chat.Component
 import net.minecraft.resources.Identifier
 import net.minecraft.world.item.ItemStack
@@ -22,7 +22,7 @@ class CustomItemStackToast(
     private var width = 160
 
     override fun extractRenderState(graphics: GuiGraphicsExtractor, font: Font, fullyVisibleForMs: Long){
-        graphics.blitSprite(RenderPipelines.GUI_TEXTURED, backgroundSprite, 0, 0, this.width(), this.height())
+        graphics.blitSprite(GuiPipeline.TEXTURED, backgroundSprite, 0, 0, this.width(), this.height())
 
         if (description == null) graphics.text(font, title, 30, 12, -1)
         else {
@@ -49,6 +49,5 @@ class CustomItemStackToast(
         val font = Minecraft.getInstance().font
         val width = if (description == null) font.width(title) else max(font.width(title), font.width(description))
         this.width = width + 40
-        //Minecraft.getInstance().player?.sendSystemMessage(Component.literal("[${title.string}] Width: $width"))
     }
 }

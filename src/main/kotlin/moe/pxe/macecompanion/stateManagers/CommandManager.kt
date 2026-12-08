@@ -1,8 +1,8 @@
 package moe.pxe.macecompanion.stateManagers
 
-import com.mojang.brigadier.arguments.BoolArgumentType
-import com.mojang.brigadier.arguments.IntegerArgumentType
-import com.mojang.brigadier.arguments.StringArgumentType
+import com.google.common.base.CharMatcher
+import com.mojang.brigadier.suggestion.Suggestions
+import com.mojang.brigadier.suggestion.SuggestionsBuilder
 import moe.pxe.macecompanion.CustomToasts
 import moe.pxe.macecompanion.MaceCompanion.Companion.DEBUG_MODE
 import moe.pxe.macecompanion.dataClasses.ModifierInstance
@@ -12,29 +12,55 @@ import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallba
 import net.fabricmc.fabric.api.client.command.v2.ClientCommands
 import net.minecraft.ChatFormatting
 import net.minecraft.client.Minecraft
-import net.minecraft.commands.SharedSuggestionProvider
+import net.minecraft.commands.arguments.BooleanArgument
+import net.minecraft.commands.arguments.IntegerArgument
+import net.minecraft.commands.arguments.StringArgument
 import net.minecraft.network.chat.Component
 import net.minecraft.util.CommonColors
+import java.util.concurrent.CompletableFuture
 
 object CommandManager {
     val client = Minecraft.getInstance()
+
+    val MATCH_SPLITTER: CharMatcher = CharMatcher.anyOf("._/");
+
+    private fun matchesSubStr(pattern: String, input: String): Boolean {
+        var index: Int = 0;
+        while (!input.startsWith(pattern, index)) {
+            val indexOfSplitter: Int = MATCH_SPLITTER.indexIn(input, index);
+            if (indexOfSplitter < 0) {
+            return false;
+            }
+            index = indexOfSplitter + 1;
+        }
+        return true;
+    }
+
+    private fun suggest(values: List<String>, builder: SuggestionsBuilder): CompletableFuture<Suggestions> {
+        val lowerPrefix: String = builder.getRemaining().lowercase();
+        values.forEach{ 
+            text: String -> if (matchesSubStr(lowerPrefix, text.lowercase())) builder.suggest(text)
+        }
+        return builder.buildFuture();
+    }
+
 
     fun registerCommands() {
         if (DEBUG_MODE) ClientCommandRegistrationCallback.EVENT.register { dispatcher, _ ->
             dispatcher.register(
                 ClientCommands.literal("event").then(
-                    ClientCommands.argument("id", StringArgumentType.string()).suggests { _, builder ->
+                    ClientCommands.argument("id", StringArgument.string()).suggests { _, builder ->
                         val eventList = EventResourceLoader.getAllIdStrings()
-                        SharedSuggestionProvider.suggest(eventList, builder)
+                        suggest(eventList, builder)
                     }.then(
-                        ClientCommands.argument("hours", IntegerArgumentType.integer(1)).then(ClientCommands.argument("starter", StringArgumentType.string()).suggests { _, builder ->
+                        ClientCommands.argument("hours", IntegerArgument.integer(1)).then(ClientCommands.argument("starter", StringArgument.string()).suggests { _, builder ->
                                 val playerList: List<String> = client.connection?.onlinePlayers?.map { it.profile.name }?.filter { name -> !name.contains("§") }?.filter { name -> name.isNotBlank() }
                                     ?: emptyList()
-                                SharedSuggestionProvider.suggest(playerList, builder)
+                                suggest(playerList, builder)
                             }.executes { context ->
-                                val id = StringArgumentType.getString(context, "id")
-                                val hours = IntegerArgumentType.getInteger(context, "hours")
-                                val starter = StringArgumentType.getString(context, "starter")
+                                val id = StringArgument.getString(context, "id")
+                                val hours = IntegerArgument.getInteger(context, "hours")
+                                val starter = StringArgument.getString(context, "starter")
 
                                 val event = EventResourceLoader.getEventFromId(id)
                                 if (event != null) {
@@ -53,18 +79,17 @@ object CommandManager {
         if (DEBUG_MODE) ClientCommandRegistrationCallback.EVENT.register { dispatcher, _ ->
             dispatcher.register(
                 ClientCommands.literal("charge").then(
-                    ClientCommands.argument("id", StringArgumentType.string()).suggests { _, builder ->
+                    ClientCommands.argument("id", StringArgument.string()).suggests { _, builder ->
                         val modifierList = ModifierResourceLoader.getAllIdStrings()
-                        SharedSuggestionProvider.suggest(modifierList, builder)
+                        suggest(modifierList, builder)
                     }.then(
-                        ClientCommands.argument("appearences", IntegerArgumentType.integer(1)).then(ClientCommands.argument("player", StringArgumentType.string()).suggests { _, builder ->
-                            val playerList: List<String> = client.connection?.onlinePlayers?.map { it.profile.name }?.filter { name -> !name.contains("§") }?.filter { name -> name.isNotBlank() }
-                                ?: emptyList()
-                            SharedSuggestionProvider.suggest(playerList, builder)
+                        ClientCommands.argument("appearences", IntegerArgument.integer(1)).then(ClientCommands.argument("player", StringArgument.string()).suggests { _, builder ->
+                            val playerList: List<String> = client.connection?.onlinePlayers?.map { it.profile.name }?.filter { name -> !name.contains("§") }?.filter { name -> name.isNotBlank() } ?: emptyList()
+                            suggest(playerList, builder)
                         }.executes { context ->
-                            val id = StringArgumentType.getString(context, "id")
-                            val appearences = IntegerArgumentType.getInteger(context, "appearences")
-                            val player = StringArgumentType.getString(context, "player")
+                            val id = StringArgument.getString(context, "id")
+                            val appearences = IntegerArgument.getInteger(context, "appearences")
+                            val player = StringArgument.getString(context, "player")
 
                             val modifier = ModifierResourceLoader.getModifierFromId(id)
                             if (modifier != null) {
@@ -83,17 +108,17 @@ object CommandManager {
         if (DEBUG_MODE) ClientCommandRegistrationCallback.EVENT.register { dispatcher, _ ->
             dispatcher.register(
                 ClientCommands.literal("modifier").then(
-                    ClientCommands.argument("id", StringArgumentType.string()).suggests { _, builder ->
+                    ClientCommands.argument("id", StringArgument.string()).suggests { _, builder ->
                         val modifierList = ModifierResourceLoader.getAllIdStrings()
-                        SharedSuggestionProvider.suggest(modifierList, builder)
+                        suggest(modifierList, builder)
                     }.then(
-                        ClientCommands.argument("charged", BoolArgumentType.bool()).then(
-                                ClientCommands.argument("eternal", BoolArgumentType.bool()).then(
-                                        ClientCommands.argument("midas", BoolArgumentType.bool()).executes { context ->
-                                                val id = StringArgumentType.getString(context, "id")
-                                                val charged = BoolArgumentType.getBool(context, "charged")
-                                                val eternal = BoolArgumentType.getBool(context, "eternal")
-                                                val midas = BoolArgumentType.getBool(context, "midas")
+                        ClientCommands.argument("charged", BooleanArgument.bool()).then(
+                                ClientCommands.argument("eternal", BooleanArgument.bool()).then(
+                                        ClientCommands.argument("midas", BooleanArgument.bool()).executes { context ->
+                                                val id = StringArgument.getString(context, "id")
+                                                val charged = BooleanArgument.getBool(context, "charged")
+                                                val eternal = BooleanArgument.getBool(context, "eternal")
+                                                val midas = BooleanArgument.getBool(context, "midas")
 
                                                 val modifier = ModifierResourceLoader.getModifierFromId(id)
                                                 if (modifier != null) {
@@ -105,7 +130,7 @@ object CommandManager {
                                                     0
                                                 }
                                 })
-                       )
+                        )
                     )
                 )
             )
