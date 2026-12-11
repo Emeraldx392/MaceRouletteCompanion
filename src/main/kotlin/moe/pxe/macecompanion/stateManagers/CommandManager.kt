@@ -50,6 +50,25 @@ object CommandManager {
                 )
             )
         }
+                if (DEBUG_MODE) ClientCommandRegistrationCallback.EVENT.register { dispatcher, _ ->
+            dispatcher.register(
+                ClientCommands.literal("chaos").then(
+                    ClientCommands.argument("type", StringArgumentType.word()).suggests { _, builder ->
+                        val chaosList = listOf("Chaos", "Mayhem", "Doomsday")
+                        SharedSuggestionProvider.suggest(chaosList, builder)
+                    }.then(ClientCommands.argument("starter", StringArgumentType.string()).suggests { _, builder ->
+                                val playerList: List<String> = client.connection?.onlinePlayers?.map { it.profile.name }?.filter { name -> !name.contains("§") }?.filter { name -> name.isNotBlank() }
+                                    ?: emptyList()
+                                SharedSuggestionProvider.suggest(playerList, builder)
+                            }.executes { context ->
+                                val type = StringArgumentType.getString(context, "type")
+                                val starter = StringArgumentType.getString(context, "starter")
+                                CustomToasts.sendChaosDustToast(starter, type)
+                                1
+                            })
+                    )
+                )
+        }
         if (DEBUG_MODE) ClientCommandRegistrationCallback.EVENT.register { dispatcher, _ ->
             dispatcher.register(
                 ClientCommands.literal("charge").then(
@@ -105,7 +124,7 @@ object CommandManager {
                                                     0
                                                 }
                                 })
-                       )
+                        )
                     )
                 )
             )

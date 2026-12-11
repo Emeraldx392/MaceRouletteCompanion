@@ -421,7 +421,6 @@ enum class HudElements : NameableEnum, StringRepresentable, ConfigurableEnum {
             cachedHeaderText = null
             cachedRightBountyTexts.isEmpty()
             cachedLeftBountyTexts.isEmpty()
-
         }
 
         override fun render(context: GuiGraphicsExtractor, yOffset: Int, rightAligned: Boolean, bottomAligned: Boolean): Int {
