@@ -519,6 +519,11 @@
     "mrc.toast.modifier_charger.name": "Modifier Charger",
     "mrc.toast.modifier_charger.title": "%s used a %s on %s!",
     "mrc.toast.modifier_charger.description": "It will be charged for the next %s appearances",
+    "mrc.toast.chaos_dust.title": "%s activated %s!",
+    "mrc.toast.chaos_dust.description": "Next round will have %s modifiers!",
+    "mrc.toast.chaos_dust.name_1": "Chaos",
+    "mrc.toast.chaos_dust.name_2": "Mayhem",
+    "mrc.toast.chaos_dust.name_3": "Doomsday",
 
     "mrc.button.settings": "MRC Settings",
 

@@ -41,15 +41,15 @@ object ConsumableManager {
             }
             chaosDustChaosRegex.matchEntire(text)?.groups?.let {
                 val player = it[1]?.value.toString()
-                sendChaosDustToast(player, 5)
+                sendChaosDustToast(player, "Chaos")
             }
             chaosDustMayhemRegex.matchEntire(text)?.groups?.let {
                 val player = it[1]?.value.toString()
-                sendChaosDustToast(player, 7)
+                sendChaosDustToast(player, "Mayhem")
             }
             chaosDustDoomsdayRegex.matchEntire(text)?.groups?.let {
                 val player = it[1]?.value.toString()
-                sendChaosDustToast(player, 10)
+                sendChaosDustToast(player, "Doomsday")
             }
             eternalElectorRegex.matchEntire(text)?.groups?.let {
                 eternalElectorPlayer = it[1]?.value.toString()

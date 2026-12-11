@@ -59,15 +59,27 @@ object CustomToasts {
         sendCustomItemStackToast(Items.TIPPED_ARROW.defaultInstance.apply { remove(DataComponents.POTION_CONTENTS) }, title, description)
     }
 
-    fun sendChaosDustToast(player: String, amount: Int) {
+    fun sendChaosDustToast(player: String, type: String) {
         if (!Config.showConsumableToasts.value) return
-        val client: Minecraft = Minecraft.getInstance()
-        var playerName = player
-        if (player == client.user.name) playerName = "You"
-        val numberString = if(amount == 5) "five" else if(amount == 7) "seven" else "ten"
-        val modString = if(amount == 5) "Chaos" else if(amount == 7) "Mayhem" else "Doomsday"
-        val description = Component.literal("The next round will have $numberString modifiers!")
-        sendCustomToast(Component.literal("$playerName activated $modString!"), description)
+        var activationType: Component = Component.empty()
+        var numberAmount: Int = 0
+        when (type) {
+            "Chaos" -> {
+                    activationType = Component.translatable("mrc.toast.chaos_dust.name_1").withColor(0xFF3232)
+                    numberAmount = 5
+                }
+            "Mayhem" -> {
+                    activationType = Component.translatable("mrc.toast.chaos_dust.name_2").withColor(0x332929).withStyle{it.withShadowColor(-13433841)}
+                    numberAmount = 7
+                }
+            "Doomsday" -> {
+                    activationType = createGradientText(Component.translatable("mrc.toast.chaos_dust.name_3"), listOf(0xFFC42D, 0xFFE684, 0xFFC42D)).withStyle { it.withShadowColor(-10076138) }
+                    numberAmount = 10
+                }
+        }
+        val title = Component.translatable("mrc.toast.chaos_dust.title", player2dHeadTextComponent(getOnlinePlayerProfile(player)).copy().append(" ").append(Component.literal(player)).withColor(0xA0F9FF), activationType).withStyle(ChatFormatting.GRAY)
+        val description = Component.translatable("mrc.toast.chaos_dust.description", numberAmount).withStyle(ChatFormatting.GRAY)
+        sendCustomItemStackToast(Items.REDSTONE.defaultInstance, title, description)
     }
 
     fun sendEternalElectorToast(modifier: String?, player: String?, queuePosition: Int) {

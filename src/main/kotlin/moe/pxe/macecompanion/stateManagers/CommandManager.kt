@@ -78,6 +78,25 @@ object CommandManager {
         }
         if (DEBUG_MODE) ClientCommandRegistrationCallback.EVENT.register { dispatcher, _ ->
             dispatcher.register(
+                ClientCommands.literal("chaos").then(
+                    ClientCommands.argument("type", StringArgument.word()).suggests { _, builder ->
+                        val chaosList = listOf("Chaos", "Mayhem", "Doomsday")
+                        suggest(chaosList, builder)
+                    }.then(ClientCommands.argument("starter", StringArgument.string()).suggests { _, builder ->
+                                val playerList: List<String> = client.connection?.onlinePlayers?.map { it.profile.name }?.filter { name -> !name.contains("§") }?.filter { name -> name.isNotBlank() }
+                                    ?: emptyList()
+                                suggest(playerList, builder)
+                            }.executes { context ->
+                                val type = StringArgument.getString(context, "type")
+                                val starter = StringArgument.getString(context, "starter")
+                                CustomToasts.sendChaosDustToast(starter, type)
+                                1
+                            })
+                    )
+                )
+        }
+        if (DEBUG_MODE) ClientCommandRegistrationCallback.EVENT.register { dispatcher, _ ->
+            dispatcher.register(
                 ClientCommands.literal("charge").then(
                     ClientCommands.argument("id", StringArgument.string()).suggests { _, builder ->
                         val modifierList = ModifierResourceLoader.getAllIdStrings()
