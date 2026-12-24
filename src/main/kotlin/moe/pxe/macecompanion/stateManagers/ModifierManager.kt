@@ -27,6 +27,7 @@ object ModifierManager {
     const val ETERNAL_MODIFIER_TEXTURE = "eyJ0ZXh0dXJlcyI6IHsiU0tJTiI6IHsidXJsIjogImh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvMjFjNWQ3NjZjODQwMWM5NTY2Y2E1MDhhYTNkMjU0NDQwYjg4YjIxZjU5MGI1MWVjMTVjNGE5ZDk4YjE4OWMzZiJ9fX0="
     const val CHARGED_MODIFIER_TEXTURE = "eyJ0ZXh0dXJlcyI6IHsiU0tJTiI6IHsidXJsIjogImh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvNDc1Mzg2MDAwNWQzNGRkNTMwMmRhNWVmOTA1Y2Q3ODFhYzcxNDFkMjJhYmMxZGIzOWMzMWJhMmZlM2M2ODRiZCJ9fX0="
     const val MYSTERY_MODIFIER_TEXTURE = "eyJ0ZXh0dXJlcyI6IHsiU0tJTiI6IHsidXJsIjogImh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvYzlkODliMGJmNmY2NjU1YWJjMGFlY2NjY2Q2YTE4OGQwZWNjMzY2YTRiNWU2ZDFmZTJhM2ExY2U1MWYzMGU4YSJ9fX0="
+    const val DEMOCRACY_MODIFIER_TEXTURE = "eyJ0ZXh0dXJlcyI6IHsiU0tJTiI6IHsidXJsIjogImh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvNDg4Yzk3MWRlN2I2OGIzNDg1Y2Q3NGJhMGZhNTQwOGY5Y2IwZmQwMzA1MTJjNDVmY2ZiNDcyMmUxMmY2NWFmMiJ9fX0="
 
     val client: Minecraft = Minecraft.getInstance()
 
@@ -72,6 +73,11 @@ object ModifierManager {
         return (jsonString.contains("#FFE684") || jsonString.contains("#FFDF73")) && jsonString.contains("#FFC42D")
     }
 
+    fun isModifierDemocracyFromMessage(message: Component): Boolean {
+        val jsonString = messageToJsonString(message)
+        return (jsonString.contains(DEMOCRACY_MODIFIER_TEXTURE))
+    }
+
     fun getModifierFromMessage(message: Component): Modifier {
         val jsonString = messageToJsonString(message)
         if (jsonString.contains(MYSTERY_MODIFIER_TEXTURE)) return getMystery()
@@ -112,7 +118,7 @@ object ModifierManager {
                             else -> null
                         }
                         val modifierBoosters: List<GameProfile> = playerNames?.mapNotNull { getOnlinePlayerProfile(it) }?.toMutableList() ?: listOf()
-                        val instance = ModifierInstance(modifier = modifier, isCharged = isModifierChargedFromMessage(message), isEternal = isModifierEternalFromMessage(message), isMidas = isModifierMidasFromMessage(message), boosters = modifierBoosters)
+                        val instance = ModifierInstance(modifier = modifier, isCharged = isModifierChargedFromMessage(message), isEternal = isModifierEternalFromMessage(message), isMidas = isModifierMidasFromMessage(message), isDemocracy = isModifierDemocracyFromMessage(message), boosters = modifierBoosters)
                         modifiers.addLast(instance)
                         updateMaceChance()
                     } else checkingModifiers = false

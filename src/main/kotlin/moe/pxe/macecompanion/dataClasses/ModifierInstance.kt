@@ -5,6 +5,7 @@ import dev.isxander.yacl3.config.v3.value
 import moe.pxe.macecompanion.config.Config.getAccentColor
 import moe.pxe.macecompanion.config.Config.modifiersMaxBoosters
 import moe.pxe.macecompanion.stateManagers.ModifierManager.CHARGED_MODIFIER_TEXTURE
+import moe.pxe.macecompanion.stateManagers.ModifierManager.DEMOCRACY_MODIFIER_TEXTURE
 import moe.pxe.macecompanion.stateManagers.ModifierManager.ETERNAL_MODIFIER_TEXTURE
 import moe.pxe.macecompanion.stateManagers.ModifierManager.MYSTERY_MODIFIER_TEXTURE
 import moe.pxe.macecompanion.util.PlayerProfile.custom2dHeadTextComponent
@@ -19,6 +20,7 @@ data class ModifierInstance(
     val isCharged: Boolean = false,
     val isEternal: Boolean = false,
     val isMidas: Boolean = false,
+    val isDemocracy: Boolean = false,
     val boosters: List<GameProfile> = listOf()
 ){
     fun buildModifierText(rightAligned: Boolean, use2dHeads: Boolean): Component {
@@ -33,10 +35,12 @@ data class ModifierInstance(
 
         val chargedStyle = Style.EMPTY.withColor(getAccentColor("modifiers", "text_color.charged_modifier", 0x0786FF))
         val eternalStyle = Style.EMPTY.withColor(getAccentColor("modifiers", "text_color.eternal_modifier", CommonColors.WHITE)).withShadowColor(getAccentColor("modifiers", "shadow_color.eternal_modifier", -10071549))
-        val textStyle = if (isCharged) chargedStyle else if (isEternal) eternalStyle else modifier.getTranslatable().copy().style
+        val democracyStyle = Style.EMPTY.withColor(0xF6C4FF).withShadowColor(-859021882)
+        val textStyle = if (isCharged) chargedStyle else if (isEternal) eternalStyle else if(isDemocracy) democracyStyle else modifier.getTranslatable().copy().style
 
         val eternalText = custom2dHeadTextComponent(ETERNAL_MODIFIER_TEXTURE).copy().withStyle(eternalStyle)
         val chargedText = custom2dHeadTextComponent(CHARGED_MODIFIER_TEXTURE).copy().withColor(CommonColors.WHITE)
+        val democracyText = custom2dHeadTextComponent(DEMOCRACY_MODIFIER_TEXTURE).copy().withColor(CommonColors.WHITE)
         val mysteryText = custom2dHeadTextComponent(MYSTERY_MODIFIER_TEXTURE).copy().withColor(CommonColors.WHITE)
 
         val extraText = when {
@@ -44,6 +48,7 @@ data class ModifierInstance(
             isEternal && isCharged -> Component.empty().append(eternalText).append(chargedText).append(" ")
             isEternal && !isCharged -> Component.empty().append(eternalText).append(" ")
             !isEternal && isCharged -> Component.empty().append(chargedText).append(" ")
+            isDemocracy -> Component.empty().append(democracyText).append(" ")
             else -> Component.empty()
         }
 

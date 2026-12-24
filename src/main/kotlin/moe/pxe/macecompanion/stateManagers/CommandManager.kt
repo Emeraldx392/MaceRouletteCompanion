@@ -133,15 +133,17 @@ object CommandManager {
                     }.then(
                         ClientCommands.argument("charged", BooleanArgument.bool()).then(
                                 ClientCommands.argument("eternal", BooleanArgument.bool()).then(
+                                    ClientCommands.argument("democracy", BooleanArgument.bool()).then(
                                         ClientCommands.argument("midas", BooleanArgument.bool()).executes { context ->
                                                 val id = StringArgument.getString(context, "id")
                                                 val charged = BooleanArgument.getBool(context, "charged")
                                                 val eternal = BooleanArgument.getBool(context, "eternal")
+                                                val democracy = BooleanArgument.getBool(context, "democracy")
                                                 val midas = BooleanArgument.getBool(context, "midas")
 
                                                 val modifier = ModifierResourceLoader.getModifierFromId(id)
                                                 if (modifier != null) {
-                                                    ModifierManager.modifiers.addLast(ModifierInstance(modifier, charged, eternal, midas))
+                                                    ModifierManager.modifiers.addLast(ModifierInstance(modifier, charged, eternal, midas, democracy))
                                                     context.source.sendFeedback(Component.literal("Modifier added!").withStyle(ChatFormatting.GRAY))
                                                     1
                                                 } else {
@@ -149,6 +151,7 @@ object CommandManager {
                                                     0
                                                 }
                                 })
+                            )
                         )
                     )
                 )

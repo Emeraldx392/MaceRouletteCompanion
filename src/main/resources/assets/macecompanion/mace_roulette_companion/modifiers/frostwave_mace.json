@@ -1,0 +1,13 @@
+{
+  "id": "frostwave_mace",
+  "match_string": "Frostwave Mace",
+  "item": {
+    "id": "minecraft:firework_star",
+    "firework_explosion": {
+      "shape": "small_ball",
+      "colors": [
+        16777215
+      ]
+    }
+  }
+}
