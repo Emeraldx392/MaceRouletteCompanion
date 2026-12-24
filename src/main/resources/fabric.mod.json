@@ -26,10 +26,10 @@
     "macecompanion.mixins.json"
   ],
   "depends": {
-    "fabricloader": ">=0.18.3",
+    "fabricloader": ">=0.20.1",
     "fabric-language-kotlin": ">=${kotlin_loader_version}",
-    "fabric-api": ">=0.170.0+26.3",
-    "minecraft": "~26.3",
+    "fabric-api": ">=0.170.0+26.4",
+    "minecraft": "~26.4",
     "yet_another_config_lib_v3": ">=3.9.12+26.3-fabric"
   },
   "custom": {
